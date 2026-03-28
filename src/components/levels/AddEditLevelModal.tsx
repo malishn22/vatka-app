@@ -10,10 +10,11 @@ interface AddEditLevelModalProps {
   isOpen: boolean;
   onClose: () => void;
   languageId: number;
+  sectionId?: number | null;
   level?: Level; // if provided, edit mode
 }
 
-export function AddEditLevelModal({ isOpen, onClose, languageId, level }: AddEditLevelModalProps) {
+export function AddEditLevelModal({ isOpen, onClose, languageId, sectionId, level }: AddEditLevelModalProps) {
   const { addLevel, updateLevel, levels } = useDataStore();
   const t = useT();
   const [name, setName] = useState('');
@@ -31,7 +32,7 @@ export function AddEditLevelModal({ isOpen, onClose, languageId, level }: AddEdi
     if (level) {
       await updateLevel(level.id, { name: name.trim() });
     } else {
-      await addLevel({ language_id: languageId, name: name.trim(), position: levels.length });
+      await addLevel({ language_id: languageId, section_id: sectionId ?? null, name: name.trim(), position: levels.length });
     }
     onClose();
   };
