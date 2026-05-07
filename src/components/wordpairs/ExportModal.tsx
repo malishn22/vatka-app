@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Modal } from '../shared/Modal';
 import { Button } from '../shared/Button';
-import type { WordPair, Section, Level, Language } from '../../types';
-import { useExcelExport, fetchWordPairsRaw, fetchSectionsRaw, type ExportPayload } from '../../hooks/useExcelExport';
+import type { WordPair, Section, Level, Language, VerbWithConjugations } from '../../types';
+import { useExcelExport, fetchWordPairsRaw, fetchSectionsRaw, fetchVerbsRaw, type ExportPayload } from '../../hooks/useExcelExport';
 import { useT } from '../../i18n/useT';
 
 type ExportFormat = 'xlsx' | 'csv';
@@ -37,6 +37,7 @@ export function ExportModal({
   // Step 1 state
   const [step, setStep] = useState<ExportStep>('select-levels');
   const [selectedLevelIds, setSelectedLevelIds] = useState<Set<number>>(new Set());
+  const [includeVerbs, setIncludeVerbs] = useState(true);
 
   // Step 2 state
   const [search, setSearch] = useState('');
@@ -46,6 +47,7 @@ export function ExportModal({
   const [exportError, setExportError] = useState<string | null>(null);
   const [allPairs, setAllPairs] = useState<WordPair[]>([]);
   const [allSubsections, setAllSubsections] = useState<Section[]>([]);
+  const [allVerbs, setAllVerbs] = useState<VerbWithConjugations[]>([]);
   const [levelMap, setLevelMap] = useState<Map<number, string>>(new Map());
 
   // Reset when modal opens
@@ -53,11 +55,13 @@ export function ExportModal({
     if (isOpen) {
       setStep('select-levels');
       setSelectedLevelIds(new Set(levels.map(l => l.id)));
+      setIncludeVerbs(true);
       setSearch('');
       setSelectedIds(new Set());
       setExportError(null);
       setAllPairs([]);
       setAllSubsections([]);
+      setAllVerbs([]);
     }
   }, [isOpen, levels]);
 
@@ -75,6 +79,7 @@ export function ExportModal({
     try {
       const combinedPairs: WordPair[] = [];
       const combinedSubsections: Section[] = [];
+      const combinedVerbs: VerbWithConjugations[] = [];
       const seenSubsectionIds = new Set<number>();
       const newLevelMap = new Map<number, string>();
 
@@ -92,10 +97,16 @@ export function ExportModal({
             seenSubsectionIds.add(sub.id);
           }
         }
+
+        if (includeVerbs) {
+          const verbs = await fetchVerbsRaw(lv.id);
+          combinedVerbs.push(...verbs);
+        }
       }
 
       setAllPairs(combinedPairs);
       setAllSubsections(combinedSubsections);
+      setAllVerbs(combinedVerbs);
       setLevelMap(newLevelMap);
       setSelectedIds(new Set(combinedPairs.map(p => p.id)));
       setStep('select-pairs');
@@ -172,6 +183,7 @@ export function ExportModal({
         sections: filteredSubsections,
         levels: filteredLevels,
         fileLabel: filteredLevels.length === 1 ? (filteredLevels[0].name) : language.name,
+        verbs: allVerbs.length > 0 ? allVerbs : undefined,
       };
       if (format === 'xlsx') await exportXlsx(payload);
       else await exportCsv(payload);
@@ -194,7 +206,7 @@ export function ExportModal({
     );
 
     return (
-      <Modal isOpen={isOpen} onClose={onClose} title={t.exportModalTitle} footer={footer}>
+      <Modal isOpen={isOpen} onClose={onClose} title={t.exportModalTitleCombined} footer={footer}>
         <div className="flex flex-col gap-3">
           <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{t.exportScope}</p>
           <div className="flex flex-col gap-1.5">
@@ -215,6 +227,16 @@ export function ExportModal({
               </label>
             ))}
           </div>
+          <hr className="border-gray-200 dark:border-gray-700" />
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeVerbs}
+              onChange={() => setIncludeVerbs(v => !v)}
+              className="accent-indigo-500"
+            />
+            <span className="text-sm text-gray-800 dark:text-gray-200">{t.includeVerbs}</span>
+          </label>
         </div>
       </Modal>
     );
@@ -271,6 +293,12 @@ export function ExportModal({
             {t.exportSelectedCount(selectedIds.size, allPairs.length)}
           </span>
         </div>
+
+        {allVerbs.length > 0 && (
+          <p className="text-xs text-indigo-600 dark:text-indigo-400">
+            {t.verbsIncluded(allVerbs.length)}
+          </p>
+        )}
 
         <div className="overflow-y-auto max-h-72 rounded border border-gray-200 dark:border-gray-700">
           {filteredPairs.length === 0 ? (
