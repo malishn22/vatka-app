@@ -4,14 +4,14 @@ let _dbPromise: Promise<Database> | null = null;
 
 export function getDb(): Promise<Database> {
   if (!_dbPromise) {
-    _dbPromise = Database.load('sqlite:wordapp.db');
+    _dbPromise = Database.load('sqlite:wordapp.db').catch((err) => {
+      // Don't cache a failed connection, otherwise every later query fails until restart.
+      _dbPromise = null;
+      throw err;
+    });
   }
   return _dbPromise;
 }
-
-let _resolveReady!: () => void;
-export const dbReadyPromise = new Promise<void>((res) => { _resolveReady = res; });
-getDb().then(_resolveReady).catch(_resolveReady);
 
 export async function dbSelect<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   const db = await getDb();

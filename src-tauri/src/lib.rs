@@ -2,6 +2,9 @@ use tauri_plugin_sql::{Builder as SqlBuilder, Migration, MigrationKind};
 
 mod spreadsheet;
 
+// FROZEN: never edit this SQL. sqlx stores its checksum in each user's database, so any change
+// (even whitespace) makes the database fail to open. For schema changes, add a new `Migration`
+// with the next version number in `run()`.
 const INIT_SQL: &str = "
 PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS languages (

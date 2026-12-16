@@ -37,7 +37,7 @@ src/                          # React frontend
     playStore.ts              # Matching game state
     quizStore.ts              # Quiz mode state
     conjugationPlayStore.ts   # Conjugation game state
-  db/client.ts                # Database singleton (dbSelect, dbExecute, dbTransaction, runMigrations)
+  db/client.ts                # Database singleton (getDb, dbSelect, dbExecute, dbTransaction)
   hooks/                      # useDragSource, useDropTarget, useExcelExport, useExcelImport, usePairedPaste
   i18n/                       # translations.ts + useT hook
   types/index.ts              # All TypeScript interfaces
@@ -55,7 +55,7 @@ src-tauri/                    # Rust backend
 
 - **State management:** Zustand stores — no Redux
 - **Styling:** Tailwind CSS, dark mode via `class` strategy
-- **Database:** SQLite via tauri-plugin-sql; schema migrations live in `src/db/client.ts`
+- **Database:** SQLite via tauri-plugin-sql; schema migrations live in `src-tauri/src/lib.rs`. Never edit an existing migration's SQL (its checksum is stored in users' databases and a mismatch stops the database opening); add a new `Migration` version instead
 - **Components:** Feature-based folder organization under `src/components/`
 - **Shared UI:** `src/components/shared/` — Button, Input, Modal, Toggle, Dropdown, ConfirmDialog, Toast, Icons, SectionBadge
 - **TypeScript:** Strict mode enabled, all interfaces in `src/types/index.ts`
@@ -64,7 +64,7 @@ src-tauri/                    # Rust backend
 
 ## Database
 
-SQLite database (`wordapp.db`) with tables: `languages`, `levels`, `sections`, `word_pairs`, `verbs`, `conjugations`. Foreign keys enabled. Migrations run on app startup in `db/client.ts`.
+SQLite database (`wordapp.db`) with tables: `languages`, `sections`, `subsections`, `word_pairs`, `verbs`, `conjugations`. Foreign keys enabled. Migrations are defined in `src-tauri/src/lib.rs` and run by tauri-plugin-sql on the first connection. `StartupGate` opens the connection and shows load errors. Data lives in the folder named after the `identifier` in `tauri.conf.json`, so changing it leaves existing data behind.
 
 ## Tauri Commands (Rust -> Frontend)
 

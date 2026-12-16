@@ -1,5 +1,6 @@
 import { useUIStore } from './store/uiStore';
 import { Layout } from './components/layout/Layout';
+import { StartupGate } from './components/layout/StartupGate';
 import { LanguagesView } from './components/languages/LanguagesView';
 import { WordPairsView } from './components/wordpairs/WordPairsView';
 import { PlayView } from './components/play/PlayView';
@@ -10,6 +11,7 @@ function App() {
   const { currentView } = useUIStore();
 
   return (
+    <StartupGate>
     <DragProvider>
     <Layout>
       {currentView === 'languages' && <LanguagesView />}
@@ -18,6 +20,7 @@ function App() {
       {currentView === 'settings' && <SettingsView />}
     </Layout>
     </DragProvider>
+    </StartupGate>
   );
 }
 

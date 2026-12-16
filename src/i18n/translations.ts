@@ -11,6 +11,11 @@ export const translations = {
     languages: 'Languages',
     manageYourLanguagePairs: 'Manage your language pairs',
     addLanguage: '+ Add Language',
+    loadingData: 'Loading your data…',
+    loadFailed: "Couldn't load your data",
+    loadFailedHint: 'This does not mean your words are gone. The database could not be opened.',
+    migrationFailedHint: 'This does not mean your words are gone. Close Vatka and open it again. If this keeps happening, the database does not match this version of Vatka.',
+    retry: 'Retry',
     noLanguagesYet: 'No languages yet',
     addLanguagePairToStart: 'Add a language pair to get started',
 
@@ -253,6 +258,11 @@ export const translations = {
     languages: 'Diller',
     manageYourLanguagePairs: 'Dil çiftlerinizi yönetin',
     addLanguage: '+ Dil Ekle',
+    loadingData: 'Verileriniz yükleniyor…',
+    loadFailed: 'Verileriniz yüklenemedi',
+    loadFailedHint: 'Bu, kelimelerinizin silindiği anlamına gelmez. Veritabanı açılamadı.',
+    migrationFailedHint: "Bu, kelimelerinizin silindiği anlamına gelmez. Vatka'yı kapatıp yeniden açın. Sorun devam ederse veritabanı bu Vatka sürümüyle uyuşmuyor demektir.",
+    retry: 'Yeniden dene',
     noLanguagesYet: 'Henüz dil yok',
     addLanguagePairToStart: 'Başlamak için bir dil çifti ekleyin',
 

@@ -5,16 +5,11 @@ import { Button } from '../shared/Button';
 import { Dropdown } from '../shared/Dropdown';
 import { SectionList } from '../sections/SectionList';
 import { useT } from '../../i18n/useT';
-import { dbReadyPromise } from '../../db/client';
 
 export function Sidebar() {
   const { selectedLanguageId, setSelectedLanguage, setView, currentView } = useUIStore();
-  const { languages, sections, fetchLanguages, fetchSections } = useDataStore();
+  const { languages, sections, fetchSections } = useDataStore();
   const t = useT();
-
-  useEffect(() => {
-    dbReadyPromise.then(() => fetchLanguages());
-  }, []);
 
   useEffect(() => {
     if (selectedLanguageId !== null) {
